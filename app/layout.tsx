@@ -4,6 +4,9 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import LightRays from "@/components/LightRays";
 import Navbar from "@/components/Navbar";
+import { PostHogProvider } from "./providers";
+import { PostHogPageView } from "./pageview";
+import { Suspense } from "react";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -33,31 +36,35 @@ export default function RootLayout({
       className={cn("antialiased", schibstedGrotesk.variable, martianMono.variable, "font-sans", geist.variable)}
     >
       <body className={`${schibstedGrotesk.variable} ${martianMono.variable}min-h-screen flex flex-col`}>
+        <PostHogProvider>
+          <Suspense fallback={null}>
+            <PostHogPageView />
+          </Suspense>
+          <Navbar />
 
-        <Navbar />
+          <div className="absolute inset-0 top-0 z-[-1] min-h-screen">
+            <LightRays
+              raysOrigin="top-center-offset"
+              raysColor="#5dfeca"
+              raysSpeed={0.5}
+              lightSpread={0.5}
+              rayLength={1.2}
+              followMouse={true}
+              mouseInfluence={0.02}
+              noiseAmount={0.5}
+              distortion={0.05}
+              className="custom-rays"
+              pulsating={false}
+              fadeDistance={1}
+              saturation={1}
+            />
 
-        <div className="absolute inset-0 top-0 z-[-1] min-h-screen">
-          <LightRays
-            raysOrigin="top-center-offset"
-            raysColor="#5dfeca"
-            raysSpeed={0.5}
-            lightSpread={0.5}
-            rayLength={1.2}
-            followMouse={true}
-            mouseInfluence={0.02}
-            noiseAmount={0.5}
-            distortion={0.05}
-            className="custom-rays"
-            pulsating={false}
-            fadeDistance={1}
-            saturation={1}
-          />
+          </div>
+          <main>
+            {children}
 
-        </div>
-        <main>
-          {children}
-
-        </main>
+          </main>
+        </PostHogProvider>
       </body>
     </html>
   );
